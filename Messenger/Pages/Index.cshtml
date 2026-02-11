@@ -1,0 +1,131 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home page";
+}
+<html lang="en" data-bs-theme="dark">
+    <body class="text-center">
+        <h5 id="onlineText">@Model.userOnlineStatus</h5>
+        <h5 id="userUUID">aaaaa</h5>
+    
+        <form method="post" asp-page-handler="CheckOn" id="OnlineForm">
+            @Html.AntiForgeryToken()
+            <input asp-for="userUUID" id="passUUID" style="visibility: hidden;" />
+            <p></p>
+            <input placeholder="Input the Username of the person you wanna write to: " class="input1" asp-for="targetUUID" id="targetUser" />
+            <h6 style="width: 30px;">@Model.isOn</h6>
+    
+            <script>
+                if (!document.cookie.includes("UUID=")){
+                let UUID = self.crypto.randomUUID();
+                document.cookie = "UUID=" + UUID + "; path=/";
+                document.getElementById("passUUID").value = UUID;
+                document.getElementById("userUUID").innerHTML = UUID;
+                }
+                else{
+                let uuid = document.cookie.split('; ').find(row => row.startsWith('UUID='))?.split('=')[1];
+    
+                document.getElementById("passUUID").value = uuid;
+                document.getElementById("userUUID").innerHTML = "Your Username: " + uuid;
+                }
+    
+                setInterval(sendForm => {
+                document.cookie = "TargetUser=" + document.getElementById("targetUser").value + "; path=/";
+                document.cookie = "Messege=" + document.getElementById("messege").value + "; path=/";
+    
+                const targetUUID = document.getElementById("targetUUID")?.value;
+    
+                if (targetUUID) {
+                document.getElementById("passTargetUUID").value = targetUUID;
+                }
+    
+                document.getElementById("OnlineForm").submit();
+                document.getElementById("isOnline").submit();
+                }, 5000);
+            </script>
+        </form>
+        <div class="chatBox">
+            <form method="post" asp-page-handler="SendMessage" id="messegeForm">
+                <input autocomplete="off" placeholder="Input your message here: " class="input2" asp-for="message" id="messege" />
+                <input autocomplete="off" style="visibility: hidden;" asp-for="targetUUID" id="passTargetUUID" />
+                <button type="submit" style="position: relative; top: 222px; left: 365px;">Send</button>
+            </form>
+    
+            <ul>
+                @if (Model.messeges != null && Model.messeges.Any())
+                {
+                    foreach (var message in Model.messeges)
+                    {
+                        <li>@message</li>
+                    }
+                }
+            </ul>        
+
+            <script>
+                const visibleTarget = document.getElementById("targetUser");
+                const hiddenTarget = document.getElementById("passTargetUUID");
+
+                visibleTarget.addEventListener("input", () => {
+                    hiddenTarget.value = visibleTarget.value;
+                });
+                       
+                window.onload = (event) => {
+                    let targetUserCookie = document.cookie.split('; ').find(row => row.startsWith('TargetUser='))?.split('=')[1];
+                    let messegeCookie = document.cookie.split("; ").find(row => row.startsWith("Messege="))?.split("=")[1];
+    
+                    document.getElementById("targetUser").value = targetUserCookie;
+                    document.getElementById("messege").value = messegeCookie;
+    
+                    if(document.getElementById("targetUser").value === "undefined" ){
+                        document.getElementById("targetUser").value = "";
+                    }
+    
+                    if(document.getElementById("messege").value === "undefined" ){
+                        document.getElementById("messege").value = "";
+                    }
+                };
+            </script>
+        </div>
+    
+        <style>
+            .chatBox {
+                width: 1000px;
+                height: 300px;
+                border: 3px black solid;
+                border-radius: 3px;
+                display: flex;
+                justify-self: center;
+            }
+
+            .messege{
+                position: relative;
+                right: 630px;
+            }
+    
+            .input1 {
+                width: 300px;
+                text-align: center;
+                border: hidden;
+                justify-self: start;
+                position: relative;
+                right: 103px;
+            }
+    
+            .input2 {
+                width: 900px;
+                text-align: start;
+                border: hidden;
+                justify-self: start;
+                position: relative;
+                top: 250px;
+                left: 10px;
+            }
+    
+            ul {
+                position: relative;
+                right: 900px;
+                height: 200px;
+            }
+        </style>
+    </body>
+</html>
